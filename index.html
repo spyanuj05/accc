@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator · clean & functional</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f5f7fa 0%, #d0d9e8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 1rem;
+    }
+
+    .calculator {
+      width: 100%;
+      max-width: 360px;
+      background: #1e1e2f;
+      border-radius: 2.5rem;
+      padding: 1.8rem 1.4rem 2rem 1.4rem;
+      box-shadow: 0 30px 45px -15px rgba(0, 0, 0, 0.5), inset 0 1px 3px rgba(255, 255, 255, 0.1);
+      transition: transform 0.2s ease;
+    }
+
+    .calculator:hover {
+      transform: scale(1.01);
+    }
+
+    /* display */
+    .display {
+      background: #0f0f17;
+      border-radius: 1.5rem;
+      padding: 1.5rem 1.2rem 1.2rem 1.2rem;
+      margin-bottom: 1.8rem;
+      box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.6), inset 0 -1px 2px rgba(255, 255, 255, 0.05);
+    }
+
+    .display-history {
+      color: #8b8ba3;
+      font-size: 1.1rem;
+      text-align: right;
+      min-height: 1.8rem;
+      letter-spacing: 0.5px;
+      font-weight: 400;
+      word-break: break-all;
+      line-height: 1.3;
+      opacity: 0.9;
+    }
+
+    .display-current {
+      color: #ffffff;
+      font-size: 3.2rem;
+      text-align: right;
+      font-weight: 500;
+      letter-spacing: 1px;
+      line-height: 1.2;
+      margin-top: 0.3rem;
+      word-break: break-all;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* buttons grid */
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.9rem;
+    }
+
+    button {
+      border: none;
+      outline: none;
+      font-size: 1.5rem;
+      font-weight: 500;
+      padding: 1rem 0;
+      border-radius: 1.8rem;
+      background: #2d2d44;
+      color: #f0f0f5;
+      cursor: pointer;
+      box-shadow: 0 8px 0 #12121c, 0 4px 12px rgba(0, 0, 0, 0.3);
+      transition: all 0.06s ease;
+      font-family: inherit;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:active {
+      transform: translateY(6px);
+      box-shadow: 0 2px 0 #12121c, 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    /* special buttons */
+    .btn-operator {
+      background: #3d3d5c;
+      color: #f5e56b;
+      font-size: 1.7rem;
+      font-weight: 600;
+    }
+
+    .btn-equals {
+      background: #f5b342;
+      color: #1a1a2a;
+      font-weight: 700;
+      box-shadow: 0 8px 0 #b17718, 0 4px 12px rgba(0, 0, 0, 0.4);
+      font-size: 1.8rem;
+    }
+
+    .btn-equals:active {
+      box-shadow: 0 2px 0 #b17718, 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-clear {
+      background: #ef5a6f;
+      color: white;
+      font-weight: 600;
+      box-shadow: 0 8px 0 #a13142, 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-clear:active {
+      box-shadow: 0 2px 0 #a13142, 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-backspace {
+      background: #3a3a5a;
+      color: #ffb3b3;
+      font-size: 1.6rem;
+    }
+
+    .btn-zero {
+      grid-column: span 2;
+    }
+
+    /* subtle responsive */
+    @media (max-width: 400px) {
+      .calculator {
+        padding: 1.2rem 1rem 1.5rem 1rem;
+        border-radius: 2rem;
+      }
+
+      .display-current {
+        font-size: 2.6rem;
+      }
+
+      button {
+        font-size: 1.3rem;
+        padding: 0.9rem 0;
+        border-radius: 1.5rem;
+        box-shadow: 0 6px 0 #12121c, 0 4px 10px rgba(0, 0, 0, 0.3);
+      }
+
+      button:active {
+        transform: translateY(5px);
+        box-shadow: 0 1px 0 #12121c, 0 4px 10px rgba(0, 0, 0, 0.3);
+      }
+
+      .btn-equals {
+        box-shadow: 0 6px 0 #b17718, 0 4px 10px rgba(0, 0, 0, 0.4);
+      }
+
+      .btn-equals:active {
+        box-shadow: 0 1px 0 #b17718, 0 4px 10px rgba(0, 0, 0, 0.4);
+      }
+
+      .btn-clear {
+        box-shadow: 0 6px 0 #a13142, 0 4px 10px rgba(0, 0, 0, 0.3);
+      }
+
+      .btn-clear:active {
+        box-shadow: 0 1px 0 #a13142, 0 4px 10px rgba(0, 0, 0, 0.3);
+      }
+
+      .buttons {
+        gap: 0.7rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator" role="application" aria-label="Calculator">
+    <!-- display -->
+    <div class="display">
+      <div class="display-history" id="history">0</div>
+      <div class="display-current" id="current">0</div>
+    </div>
+
+    <!-- keypad -->
+    <div class="buttons">
+      <!-- row 1 -->
+      <button class="btn-clear" data-action="clear" aria-label="clear">AC</button>
+      <button class="btn-backspace" data-action="backspace" aria-label="backspace">⌫</button>
+      <button class="btn-operator" data-action="operator" data-op="%">%</button>
+      <button class="btn-operator" data-action="operator" data-op="÷">÷</button>
+
+      <!-- row 2 -->
+      <button data-action="number" data-num="7">7</button>
+      <button data-action="number" data-num="8">8</button>
+      <button data-action="number" data-num="9">9</button>
+      <button class="btn-operator" data-action="operator" data-op="×">×</button>
+
+      <!-- row 3 -->
+      <button data-action="number" data-num="4">4</button>
+      <button data-action="number" data-num="5">5</button>
+      <button data-action="number" data-num="6">6</button>
+      <button class="btn-operator" data-action="operator" data-op="−">−</button>
+
+      <!-- row 4 -->
+      <button data-action="number" data-num="1">1</button>
+      <button data-action="number" data-num="2">2</button>
+      <button data-action="number" data-num="3">3</button>
+      <button class="btn-operator" data-action="operator" data-op="+">+</button>
+
+      <!-- row 5 -->
+      <button class="btn-zero" data-action="number" data-num="0">0</button>
+      <button data-action="decimal">.</button>
+      <button class="btn-equals" data-action="equals">=</button>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- state ----------
+      let currentInput = '0';          // the number currently being entered (as string)
+      let historyExpression = '';      // the expression shown in history (without result)
+      let justCalculated = false;      // after equals, next digit starts fresh
+      let pendingOperator = null;      // stored operator: '+', '−', '×', '÷', '%'
+      let leftOperand = null;          // stored left value (number)
+      let waitingForRightOperand = false; // if we are waiting for the right operand (after operator)
+
+      // DOM elements
+      const currentEl = document.getElementById('current');
+      const historyEl = document.getElementById('history');
+
+      // ---------- helpers ----------
+      function formatNumber(value) {
+        // handle decimal precision, avoid floating point mess
+        if (!isFinite(value)) return 'Error';
+        // convert to number and then to string, but keep decimal part only if needed
+        const num = Number(value);
+        if (Number.isInteger(num)) return num.toString();
+        // remove trailing zeros and unnecessary decimals, max 10 decimal places
+        return parseFloat(num.toFixed(10)).toString();
+      }
+
+      // update display from state
+      function updateDisplay() {
+        // current input / result
+        currentEl.textContent = currentInput;
+
+        // build history preview
+        if (historyExpression) {
+          historyEl.textContent = historyExpression;
+        } else {
+          historyEl.textContent = '\u00A0'; // non-breaking space
+        }
+      }
+
+      // reset everything (AC)
+      function resetAll() {
+        currentInput = '0';
+        historyExpression = '';
+        justCalculated = false;
+        pendingOperator = null;
+        leftOperand = null;
+        waitingForRightOperand = false;
+        updateDisplay();
+      }
+
+      // perform calculation based on operator and operands
+      function compute(a, b, op) {
+        const numA = Number(a);
+        const numB = Number(b);
+
+        switch (op) {
+          case '+': return numA + numB;
+          case '−': return numA - numB;
+          case '×': return numA * numB;
+          case '÷': 
+            if (numB === 0) return 'Error'; 
+            return numA / numB;
+          case '%': 
+            // percentage: a % b = a * (b / 100)  (common calculator behavior)
+            return numA * (numB / 100);
+          default: return numB;
+        }
+      }
+
+      // handle number input (0-9)
+      function handleNumber(numStr) {
+        // if just calculated, start fresh
+        if (justCalculated) {
+          currentInput = '0';
+          historyExpression = '';
+          justCalculated = false;
+          waitingForRightOperand = false;
+          pendingOperator = null;
+          leftOperand = null;
+        }
+
+        // if waiting for right operand (after operator), start new number
+        if (waitingForRightOperand) {
+          currentInput = numStr;
+          waitingForRightOperand = false;
+          // keep history as is, but we'll update the right side later
+        } else {
+          // normal typing: replace leading zero or append
+          if (currentInput === '0') {
+            currentInput = numStr;
+          } else {
+            // avoid excessive length (max 14 characters)
+            if (currentInput.replace(/[^0-9]/g, '').length < 14) {
+              currentInput += numStr;
+            }
+          }
+        }
+
+        // update history preview: if there's a pending operator, show left op current
+        if (pendingOperator && leftOperand !== null) {
+          historyExpression = `${formatNumber(leftOperand)} ${pendingOperator} ${currentInput}`;
+        } else {
+          // no pending operator: history just empty or maybe show current? We show empty
+          historyExpression = '';
+        }
+        updateDisplay();
+      }
+
+      // handle decimal point
+      function handleDecimal() {
+        // if just calculated, start with "0."
+        if (justCalculated) {
+          currentInput = '0';
+          historyExpression = '';
+          justCalculated = false;
+          waitingForRightOperand = false;
+          pendingOperator = null;
+          leftOperand = null;
+        }
+
+        if (waitingForRightOperand) {
+          currentInput = '0.';
+          waitingForRightOperand = false;
+        } else {
+          if (!currentInput.includes('.')) {
+            currentInput += '.';
+          }
+        }
+
+        if (pendingOperator && leftOperand !== null) {
+          historyExpression = `${formatNumber(leftOperand)} ${pendingOperator} ${currentInput}`;
+        } else {
+          historyExpression = '';
+        }
+        updateDisplay();
+      }
+
+      // handle operator (+, −, ×, ÷, %)
+      function handleOperator(op) {
+        // if there's an error, reset first
+        if (currentInput === 'Error') {
+          resetAll();
+        }
+
+        // if just calculated and we press an operator, we use the result as left operand
+        if (justCalculated) {
+          leftOperand = Number(currentInput);
+          justCalculated = false;
+          pendingOperator = op;
+          waitingForRightOperand = true;
+          historyExpression = `${formatNumber(leftOperand)} ${op} `;
+          updateDisplay();
+          return;
+        }
+
+        // if we already have a pending operator and we are not waiting for right operand
+        // -> perform calculation with the current input (chained operation)
+        if (pendingOperator && leftOperand !== null && !waitingForRightOperand) {
+          const result = compute(leftOperand, currentInput, pendingOperator);
+          if (result === 'Error') {
+            currentInput = 'Error';
+            historyExpression = '';
+            pendingOperator = null;
+            leftOperand = null;
+            waitingForRightOperand = false;
+            justCalculated = false;
+            updateDisplay();
+            return;
+          }
+          // update left operand to result, then set new operator
+          leftOperand = result;
+          currentInput = formatNumber(result);
+          pendingOperator = op;
+          waitingForRightOperand = true;
+          historyExpression = `${formatNumber(leftOperand)} ${op} `;
+          updateDisplay();
+          return;
+        }
+
+        // no pending operator or waiting for right operand -> set left operand
+        if (!pendingOperator || waitingForRightOperand) {
+          // if waiting for right operand, pressing an operator just changes the operator
+          if (waitingForRightOperand && pendingOperator) {
+            pendingOperator = op;
+            historyExpression = `${formatNumber(leftOperand)} ${op} `;
+            updateDisplay();
+            return;
+          }
+          // fresh operator press
+          leftOperand = Number(currentInput);
+          pendingOperator = op;
+          waitingForRightOperand = true;
+          historyExpression = `${formatNumber(leftOperand)} ${op} `;
+          updateDisplay();
+        }
+      }
+
+      // handle equals
+      function handleEquals() {
+        if (currentInput === 'Error') {
+          resetAll();
+          return;
+        }
+
+        // if we have pending operator and left operand
+        if (pendingOperator && leftOperand !== null) {
+          // if waiting for right operand, use currentInput as right operand
+          const rightOperand = waitingForRightOperand ? currentInput : currentInput;
+          const result = compute(leftOperand, rightOperand, pendingOperator);
+
+          if (result === 'Error') {
+            currentInput = 'Error';
+            historyExpression = `${formatNumber(leftOperand)} ${pendingOperator} ${rightOperand} =`;
+            pendingOperator = null;
+            leftOperand = null;
+            waitingForRightOperand = false;
+            justCalculated = true;
+            updateDisplay();
+            return;
+          }
+
+          // show full expression in history
+          historyExpression = `${formatNumber(leftOperand)} ${pendingOperator} ${formatNumber(rightOperand)} =`;
+          currentInput = formatNumber(result);
+          justCalculated = true;
+          pendingOperator = null;
+          leftOperand = null;
+          waitingForRightOperand = false;
+          updateDisplay();
+        } else {
+          // no pending operator, just show the number as result (with =)
+          historyExpression = `${currentInput} =`;
+          justCalculated = true;
+          updateDisplay();
+        }
+      }
+
+      // handle backspace
+      function handleBackspace() {
+        if (justCalculated) {
+          // after equals, backspace resets to 0
+          resetAll();
+          return;
+        }
+
+        if (waitingForRightOperand) {
+          // if we are waiting for a right operand, backspace does nothing to the number
+          // or maybe just clear the operator? we'll keep it simple: ignore.
+          return;
+        }
+
+        // remove last character
+        if (currentInput.length > 1) {
+          currentInput = currentInput.slice(0, -1);
+        } else {
+          currentInput = '0';
+        }
+
+        // update history if there's a pending operator
+        if (pendingOperator && leftOperand !== null) {
+          historyExpression = `${formatNumber(leftOperand)} ${pendingOperator} ${currentInput}`;
+        } else {
+          historyExpression = '';
+        }
+        updateDisplay();
+      }
+
+      // ---------- event delegation ----------
+      document.querySelector('.buttons').addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+
+        const action = btn.dataset.action;
+
+        if (action === 'number') {
+          handleNumber(btn.dataset.num);
+        } else if (action === 'decimal') {
+          handleDecimal();
+        } else if (action === 'operator') {
+          handleOperator(btn.dataset.op);
+        } else if (action === 'equals') {
+          handleEquals();
+        } else if (action === 'clear') {
+          resetAll();
+        } else if (action === 'backspace') {
+          handleBackspace();
+        }
+      });
+
+      // keyboard support (bonus)
+      window.addEventListener('keydown', (e) => {
+        const key = e.key;
+
+        // numbers 0-9
+        if (/^[0-9]$/.test(key)) {
+          e.preventDefault();
+          handleNumber(key);
+        }
+        // decimal
+        else if (key === '.' || key === ',') {
+          e.preventDefault();
+          handleDecimal();
+        }
+        // operators
+        else if (key === '+') {
+          e.preventDefault();
+          handleOperator('+');
+        } else if (key === '-') {
+          e.preventDefault();
+          handleOperator('−');
+        } else if (key === '*' || key === 'x' || key === 'X') {
+          e.preventDefault();
+          handleOperator('×');
+        } else if (key === '/') {
+          e.preventDefault();
+          handleOperator('÷');
+        } else if (key === '%') {
+          e.preventDefault();
+          handleOperator('%');
+        }
+        // equals
+        else if (key === '=' || key === 'Enter') {
+          e.preventDefault();
+          handleEquals();
+        }
+        // backspace
+        else if (key === 'Backspace') {
+          e.preventDefault();
+          handleBackspace();
+        }
+        // escape / clear
+        else if (key === 'Escape' || key === 'Delete' || key === 'c' || key === 'C') {
+          e.preventDefault();
+          resetAll();
+        }
+      });
+
+      // initialize display
+      updateDisplay();
+    })();
+  </script>
+</body>
+</html>
